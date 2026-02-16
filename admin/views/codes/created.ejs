@@ -1,0 +1,53 @@
+<%- include('../partials/header', { title: 'Codes Created' }) %>
+
+<h1>Codes Created</h1>
+
+<div class="alert alert-warning">
+  These plaintext codes are shown <strong>only once</strong>. Copy or download them now - they cannot be retrieved later (only hashes are stored).
+</div>
+
+<% if (typeof errors !== 'undefined' && errors && errors.length > 0) { %>
+  <div class="alert alert-error">
+    <%= errors.length %> code(s) failed: <%= errors.join(', ') %>
+  </div>
+<% } %>
+
+<div class="card">
+  <div class="page-header">
+    <h2><%= codes.length %> Code<%= codes.length !== 1 ? 's' : '' %> Created</h2>
+    <button class="btn btn-primary" onclick="copyAll()">Copy All</button>
+  </div>
+
+  <textarea id="codes-text" class="codes-textarea" readonly rows="<%= Math.min(codes.length + 1, 20) %>"><% for (const c of codes) { %><%= c.plaintext %>
+<% } %></textarea>
+
+  <div class="actions" style="margin-top: 1rem;">
+    <button class="btn" onclick="downloadCodes()">Download as Text</button>
+    <a href="/codes" class="btn">View All Codes</a>
+    <a href="/codes/create" class="btn">Create More</a>
+  </div>
+</div>
+
+<script>
+function copyAll() {
+  var textarea = document.getElementById('codes-text');
+  textarea.select();
+  document.execCommand('copy');
+  var btn = event.target;
+  btn.textContent = 'Copied!';
+  setTimeout(function() { btn.textContent = 'Copy All'; }, 2000);
+}
+
+function downloadCodes() {
+  var text = document.getElementById('codes-text').value;
+  var blob = new Blob([text], { type: 'text/plain' });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url;
+  a.download = 'nostreward-codes.txt';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+</script>
+
+<%- include('../partials/footer') %>

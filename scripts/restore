@@ -1,0 +1,56 @@
+#!/bin/bash
+
+source _common.sh
+source /usr/share/yunohost/helpers
+
+#=================================================
+# INSTALL NODE.JS
+#=================================================
+ynh_script_progression "Installing Node.js..."
+
+ynh_nodejs_install
+
+#=================================================
+# RESTORE APP FILES
+#=================================================
+ynh_script_progression "Restoring app files..."
+
+ynh_restore "$install_dir"
+ynh_restore "$data_dir"
+
+chown -R "$app:$app" "$install_dir"
+chown -R "$app:$app" "$data_dir"
+chmod 600 "$data_dir/.env"
+
+#=================================================
+# RESTORE NGINX CONFIGURATION
+#=================================================
+ynh_script_progression "Restoring nginx configuration..."
+
+ynh_restore "/etc/nginx/conf.d/$domain.d/$app.conf"
+ynh_systemctl --service="nginx" --action="reload"
+
+#=================================================
+# RESTORE SYSTEMD SERVICES
+#=================================================
+ynh_script_progression "Restoring systemd services..."
+
+ynh_restore "/etc/systemd/system/${app}-daemon.service"
+ynh_restore "/etc/systemd/system/${app}.service"
+systemctl daemon-reload
+
+yunohost service add "${app}-daemon" --description="Nostreward Daemon" --log="/var/log/$app/${app}-daemon.log"
+yunohost service add "$app" --description="Nostreward Admin Panel" --log="/var/log/$app/${app}.log"
+
+#=================================================
+# START SERVICES
+#=================================================
+ynh_script_progression "Starting services..."
+
+ynh_systemctl --service="${app}-daemon" --action="start" --log_path="/var/log/$app/${app}-daemon.log"
+ynh_systemctl --service="$app" --action="start" --log_path="/var/log/$app/${app}.log"
+
+#=================================================
+# END
+#=================================================
+ynh_script_progression "Restore completed!" --last

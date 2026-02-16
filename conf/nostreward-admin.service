@@ -1,0 +1,29 @@
+[Unit]
+Description=Nostreward Admin Panel (__APP__)
+After=network.target
+
+[Service]
+Type=simple
+User=__APP__
+Group=__APP__
+WorkingDirectory=__INSTALL_DIR__/admin
+Environment="PATH=__PATH_WITH_NODEJS__"
+Environment="PORT=__PORT__"
+Environment="HOST=127.0.0.1"
+Environment="DATA_DIR=__DATA_DIR__"
+Environment="DAEMON_ENV_PATH=__DATA_DIR__/.env"
+Environment="CODES_FILE=__DATA_DIR__/codes.json"
+Environment="INSTALL_DIR=__INSTALL_DIR__"
+ExecStart=__NODEJS_DIR__/node server.js
+Restart=on-failure
+RestartSec=10
+
+# Hardening
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=full
+ReadWritePaths=__DATA_DIR__
+
+[Install]
+WantedBy=multi-user.target

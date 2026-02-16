@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= typeof title !== 'undefined' ? title + ' - ' : '' %>Nostreward Admin</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-brand">
+      <a href="/">Nostreward</a>
+    </div>
+    <div class="nav-links">
+      <a href="/" class="nav-link">Dashboard</a>
+      <a href="/codes" class="nav-link">Codes</a>
+      <a href="/config" class="nav-link">Config</a>
+    </div>
+    <div class="nav-user">
+      <span><%= user %></span>
+    </div>
+  </nav>
+
+  <main class="container">
+    <% if (typeof success !== 'undefined' && success) { %>
+      <div class="alert alert-success">
+        <% if (success === 'deleted') { %>Code deleted successfully.<% } else { %><%= success %><% } %>
+      </div>
+    <% } %>
+    <% if (typeof error !== 'undefined' && error && typeof error === 'string' && !['not_found', 'already_used'].includes(error)) { %>
+      <div class="alert alert-error"><%= error %></div>
+    <% } else if (error === 'not_found') { %>
+      <div class="alert alert-error">Code not found.</div>
+    <% } else if (error === 'already_used') { %>
+      <div class="alert alert-error">Cannot delete a used code.</div>
+    <% } %>

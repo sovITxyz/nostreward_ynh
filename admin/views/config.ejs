@@ -1,0 +1,30 @@
+<%- include('partials/header', { title: 'Configuration' }) %>
+
+<h1>Daemon Configuration</h1>
+
+<% if (daemonError) { %>
+  <div class="alert alert-error"><%= daemonError %></div>
+<% } else { %>
+  <p class="form-hint">Read-only view of the daemon's environment configuration. Sensitive values are redacted.</p>
+
+  <div class="card">
+    <table class="config-table">
+      <thead>
+        <tr>
+          <th>Variable</th>
+          <th>Value</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% for (const [key, value] of Object.entries(daemonConfig)) { %>
+          <tr>
+            <td class="config-key"><%= key %></td>
+            <td class="config-value"><%= value %></td>
+          </tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+<% } %>
+
+<%- include('partials/footer') %>

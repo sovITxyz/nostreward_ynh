@@ -1,0 +1,90 @@
+<%- include('../partials/header', { title: 'Codes' }) %>
+
+<div class="page-header">
+  <h1>Codes</h1>
+  <a href="/codes/create" class="btn btn-primary">Create Codes</a>
+</div>
+
+<div class="stats-row">
+  <span class="badge">Total: <%= stats.total %></span>
+  <span class="badge badge-success">Used: <%= stats.used %></span>
+  <span class="badge">Unused: <%= stats.unused %></span>
+  <% if (stats.zapFailed > 0) { %>
+    <span class="badge badge-warning">Zap Failed: <%= stats.zapFailed %></span>
+  <% } %>
+</div>
+
+<div class="filters">
+  <a href="/codes?filter=all" class="btn btn-sm<%= filter === 'all' ? ' btn-active' : '' %>">All</a>
+  <a href="/codes?filter=unused" class="btn btn-sm<%= filter === 'unused' ? ' btn-active' : '' %>">Unused</a>
+  <a href="/codes?filter=used" class="btn btn-sm<%= filter === 'used' ? ' btn-active' : '' %>">Used</a>
+  <a href="/codes?filter=failed" class="btn btn-sm<%= filter === 'failed' ? ' btn-active' : '' %>">Zap Failed</a>
+  <a href="/codes/export" class="btn btn-sm" style="margin-left: auto;">Export CSV</a>
+</div>
+
+<% if (codes.length === 0) { %>
+  <div class="empty-state">
+    <p>No codes found<%= filter !== 'all' ? ' matching this filter' : '' %>.</p>
+    <% if (filter !== 'all') { %>
+      <a href="/codes" class="btn">Show All</a>
+    <% } else { %>
+      <a href="/codes/create" class="btn btn-primary">Create Some</a>
+    <% } %>
+  </div>
+<% } else { %>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Hash</th>
+        <th>Status</th>
+        <th>Created</th>
+        <th>Redeemed By</th>
+        <th>Redeemed At</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% for (const code of codes) { %>
+        <tr class="<%= code.zapFailed ? 'row-warning' : code.used ? 'row-muted' : '' %>">
+          <td class="hash-cell" title="<%= code.hash %>"><%= code.hash.slice(0, 16) %>...</td>
+          <td>
+            <% if (code.zapFailed) { %>
+              <span class="badge badge-warning">Zap Failed</span>
+            <% } else if (code.used) { %>
+              <span class="badge badge-success">Used</span>
+            <% } else { %>
+              <span class="badge">Unused</span>
+            <% } %>
+          </td>
+          <td><%= code.createdAt ? new Date(code.createdAt).toLocaleDateString() : '-' %></td>
+          <td class="hash-cell"><%= code.usedBy ? code.usedBy.slice(0, 16) + '...' : '-' %></td>
+          <td><%= code.usedAt ? new Date(code.usedAt).toLocaleString() : '-' %></td>
+          <td>
+            <% if (!code.used) { %>
+              <form method="POST" action="/codes/delete" style="display:inline" onsubmit="return confirm('Delete this code?')">
+                <input type="hidden" name="hash" value="<%= code.hash %>">
+                <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+              </form>
+            <% } else { %>
+              -
+            <% } %>
+          </td>
+        </tr>
+      <% } %>
+    </tbody>
+  </table>
+
+  <% if (totalPages > 1) { %>
+    <div class="pagination">
+      <% if (page > 1) { %>
+        <a href="/codes?filter=<%= filter %>&page=<%= page - 1 %>" class="btn btn-sm">Previous</a>
+      <% } %>
+      <span class="page-info">Page <%= page %> of <%= totalPages %></span>
+      <% if (page < totalPages) { %>
+        <a href="/codes?filter=<%= filter %>&page=<%= page + 1 %>" class="btn btn-sm">Next</a>
+      <% } %>
+    </div>
+  <% } %>
+<% } %>
+
+<%- include('../partials/footer') %>

@@ -1,0 +1,28 @@
+#!/bin/bash
+
+source _common.sh
+source /usr/share/yunohost/helpers
+
+#=================================================
+# BACKUP APP FILES
+#=================================================
+ynh_script_progression "Backing up the app..."
+
+ynh_backup "$install_dir"
+ynh_backup "$data_dir"
+
+#=================================================
+# BACKUP NGINX CONFIGURATION
+#=================================================
+ynh_backup "/etc/nginx/conf.d/$domain.d/$app.conf"
+
+#=================================================
+# BACKUP SYSTEMD SERVICES
+#=================================================
+ynh_backup "/etc/systemd/system/${app}-daemon.service"
+ynh_backup "/etc/systemd/system/${app}.service"
+
+#=================================================
+# END
+#=================================================
+ynh_script_progression "Backup completed!" --last

@@ -1,0 +1,61 @@
+<%- include('../partials/header', { title: 'Create Codes' }) %>
+
+<h1>Create Codes</h1>
+
+<% if (typeof error !== 'undefined' && error) { %>
+  <div class="alert alert-error"><%= error %></div>
+<% } %>
+
+<div class="card">
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('single')">Single Code</button>
+    <button class="tab-btn" onclick="switchTab('batch')">Batch Generate</button>
+  </div>
+
+  <div id="tab-single" class="tab-content active">
+    <form method="POST" action="/codes/create">
+      <input type="hidden" name="mode" value="single">
+      <div class="form-group">
+        <label for="single_code">Enter a code</label>
+        <input type="text" id="single_code" name="single_code" class="form-input" placeholder="e.g. MySecretCode123" required>
+        <p class="form-hint">The plaintext code that users will include in their Nostr posts. Only the hash will be stored.</p>
+      </div>
+      <button type="submit" class="btn btn-primary">Create Code</button>
+    </form>
+  </div>
+
+  <div id="tab-batch" class="tab-content">
+    <form method="POST" action="/codes/create">
+      <input type="hidden" name="mode" value="batch">
+      <div class="form-row">
+        <div class="form-group">
+          <label for="batch_count">Number of codes</label>
+          <input type="number" id="batch_count" name="batch_count" class="form-input" value="10" min="1" max="500">
+        </div>
+        <div class="form-group">
+          <label for="code_length">Code length</label>
+          <input type="number" id="code_length" name="code_length" class="form-input" value="12" min="6" max="32">
+        </div>
+      </div>
+      <p class="form-hint">Random codes will be generated. You'll see the plaintext codes once after creation - save them immediately.</p>
+      <button type="submit" class="btn btn-primary">Generate Codes</button>
+    </form>
+  </div>
+</div>
+
+<script>
+function switchTab(tab) {
+  document.querySelectorAll('.tab-btn').forEach(function(b) { b.classList.remove('active'); });
+  document.querySelectorAll('.tab-content').forEach(function(c) { c.classList.remove('active'); });
+  document.getElementById('tab-' + tab).classList.add('active');
+  event.target.classList.add('active');
+  var singleInput = document.getElementById('single_code');
+  if (tab === 'single') {
+    singleInput.setAttribute('required', '');
+  } else {
+    singleInput.removeAttribute('required');
+  }
+}
+</script>
+
+<%- include('../partials/footer') %>

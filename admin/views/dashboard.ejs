@@ -1,0 +1,51 @@
+<%- include('partials/header', { title: 'Dashboard' }) %>
+
+<h1>Dashboard</h1>
+
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-value"><%= stats.total %></div>
+    <div class="stat-label">Total Codes</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value"><%= stats.unused %></div>
+    <div class="stat-label">Unused</div>
+  </div>
+  <div class="stat-card stat-success">
+    <div class="stat-value"><%= stats.used %></div>
+    <div class="stat-label">Redeemed</div>
+  </div>
+  <div class="stat-card<%= stats.zapFailed > 0 ? ' stat-warning' : '' %>">
+    <div class="stat-value"><%= stats.zapFailed %></div>
+    <div class="stat-label">Zap Failures</div>
+  </div>
+</div>
+
+<div class="section">
+  <h2>Quick Actions</h2>
+  <div class="actions">
+    <a href="/codes/create" class="btn btn-primary">Create Codes</a>
+    <a href="/codes" class="btn">View All Codes</a>
+    <a href="/codes/export" class="btn">Export CSV</a>
+  </div>
+</div>
+
+<% if (!daemonError) { %>
+  <div class="section">
+    <h2>Daemon Configuration</h2>
+    <table class="config-table">
+      <tbody>
+        <% for (const [key, value] of Object.entries(daemonConfig)) { %>
+          <tr>
+            <td class="config-key"><%= key %></td>
+            <td class="config-value"><%= value %></td>
+          </tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+<% } else { %>
+  <div class="alert alert-error"><%= daemonError %></div>
+<% } %>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,86 @@
+packaging_format = 2
+
+id = "nostreward"
+name = "Nostreward"
+description.en = "Nostr reward bot with admin panel - manage redeem codes, zaps, and reposts"
+
+version = "1.0~ynh1"
+
+maintainers = []
+
+[upstream]
+license = "GPL-3.0-only"
+code = "https://github.com/nickkjolsing/nostreward"
+
+[integration]
+yunohost = ">= 11.2"
+architectures = "all"
+multi_instance = true
+ldap = false
+sso = true
+disk = "50M"
+ram.build = "200M"
+ram.runtime = "100M"
+
+[install]
+
+    [install.domain]
+    type = "domain"
+
+    [install.path]
+    type = "path"
+    default = "/nostreward"
+
+    [install.admin]
+    type = "user"
+
+    [install.bot_nsec]
+    ask.en = "Bot's Nostr private key (nsec or hex format)"
+    type = "string"
+
+    [install.nwc_url]
+    ask.en = "Nostr Wallet Connect URL (optional, required for zapping)"
+    type = "string"
+    optional = true
+    default = ""
+
+    [install.required_hashtag]
+    ask.en = "Hashtag to monitor (without #)"
+    type = "string"
+    default = "nostreward"
+
+    [install.zap_amount]
+    ask.en = "Default zap amount in sats"
+    type = "number"
+    default = 21
+
+    [install.enable_zap]
+    ask.en = "Enable Lightning zaps?"
+    type = "boolean"
+    default = false
+
+    [install.enable_repost]
+    ask.en = "Enable note reposts?"
+    type = "boolean"
+    default = false
+
+[resources]
+
+    [resources.sources.main]
+    url = "https://github.com/nickkjolsing/nostreward/archive/refs/heads/main.tar.gz"
+    sha256 = "0000000000000000000000000000000000000000000000000000000000000000"
+    autoupdate.strategy = "latest_github_release"
+
+    [resources.system_user]
+
+    [resources.install_dir]
+
+    [resources.data_dir]
+
+    [resources.permissions]
+    main.url = "/"
+
+    [resources.ports]
+
+    [resources.apt]
+    packages = ["curl"]

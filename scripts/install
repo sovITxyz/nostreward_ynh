@@ -1,0 +1,112 @@
+#!/bin/bash
+
+source _common.sh
+source /usr/share/yunohost/helpers
+
+#=================================================
+# INSTALL NODE.JS
+#=================================================
+ynh_script_progression "Installing Node.js..."
+
+ynh_nodejs_install
+
+#=================================================
+# DOWNLOAD AND INSTALL DAEMON SOURCE
+#=================================================
+ynh_script_progression "Setting up daemon source files..."
+
+ynh_setup_source --dest_dir="$install_dir/daemon"
+
+chown -R "$app:$app" "$install_dir/daemon"
+
+#=================================================
+# INSTALL ADMIN PANEL
+#=================================================
+ynh_script_progression "Installing admin panel..."
+
+cp -r "../admin" "$install_dir/admin"
+
+chown -R "$app:$app" "$install_dir/admin"
+
+#=================================================
+# INSTALL NODE DEPENDENCIES
+#=================================================
+ynh_script_progression "Installing dependencies..."
+
+pushd "$install_dir/daemon"
+    ynh_exec_as_app npm install --production
+popd
+
+pushd "$install_dir/admin"
+    ynh_exec_as_app npm install --production
+popd
+
+#=================================================
+# CREATE DAEMON .ENV CONFIGURATION
+#=================================================
+ynh_script_progression "Configuring daemon..."
+
+cat > "$data_dir/.env" <<EOF
+BOT_NSEC=$bot_nsec
+NWC_URL=$nwc_url
+REQUIRED_HASHTAG=$required_hashtag
+ZAP_AMOUNT_SATS=$zap_amount
+ENABLE_ZAP=$enable_zap
+ENABLE_REPOST=$enable_repost
+ENABLE_WHITELIST=false
+CODES_FILE=$data_dir/codes.json
+WHITELIST_FILE=$data_dir/whitelist.json
+EOF
+
+chmod 600 "$data_dir/.env"
+chown "$app:$app" "$data_dir/.env"
+
+# Create symlink so daemon can find .env in its working directory
+ln -sf "$data_dir/.env" "$install_dir/daemon/.env"
+
+#=================================================
+# INITIALIZE DATA FILES
+#=================================================
+if [ ! -f "$data_dir/codes.json" ]; then
+    echo '{"codes":[]}' > "$data_dir/codes.json"
+    chown "$app:$app" "$data_dir/codes.json"
+fi
+
+if [ ! -f "$data_dir/whitelist.json" ]; then
+    echo '{"pubkeys":[]}' > "$data_dir/whitelist.json"
+    chown "$app:$app" "$data_dir/whitelist.json"
+fi
+
+#=================================================
+# ADD SYSTEMD SERVICES
+#=================================================
+ynh_script_progression "Configuring systemd services..."
+
+# Daemon service
+ynh_config_add_systemd --service="${app}-daemon" --template="nostreward-daemon.service"
+
+# Admin panel service
+ynh_config_add_systemd --template="nostreward-admin.service"
+
+#=================================================
+# ADD NGINX CONFIGURATION
+#=================================================
+ynh_script_progression "Configuring nginx..."
+
+ynh_config_add_nginx
+
+#=================================================
+# START SERVICES
+#=================================================
+ynh_script_progression "Starting services..."
+
+yunohost service add "${app}-daemon" --description="Nostreward Daemon" --log="/var/log/$app/${app}-daemon.log"
+yunohost service add "$app" --description="Nostreward Admin Panel" --log="/var/log/$app/${app}.log"
+
+ynh_systemctl --service="${app}-daemon" --action="start" --log_path="/var/log/$app/${app}-daemon.log"
+ynh_systemctl --service="$app" --action="start" --log_path="/var/log/$app/${app}.log"
+
+#=================================================
+# END
+#=================================================
+ynh_script_progression "Installation completed!" --last

@@ -1,0 +1,83 @@
+#!/bin/bash
+
+source _common.sh
+source /usr/share/yunohost/helpers
+
+#=================================================
+# STOP SERVICES
+#=================================================
+ynh_script_progression "Stopping services..."
+
+ynh_systemctl --service="${app}-daemon" --action="stop"
+ynh_systemctl --service="$app" --action="stop"
+
+#=================================================
+# UPGRADE NODE.JS
+#=================================================
+ynh_script_progression "Upgrading Node.js..."
+
+ynh_nodejs_install
+
+#=================================================
+# UPGRADE DAEMON SOURCE
+#=================================================
+ynh_script_progression "Upgrading daemon source..."
+
+ynh_setup_source --dest_dir="$install_dir/daemon"
+
+chown -R "$app:$app" "$install_dir/daemon"
+
+# Ensure symlink to .env
+ln -sf "$data_dir/.env" "$install_dir/daemon/.env"
+
+#=================================================
+# UPGRADE ADMIN PANEL
+#=================================================
+ynh_script_progression "Upgrading admin panel..."
+
+# Remove old admin and copy new
+rm -rf "$install_dir/admin"
+cp -r "../admin" "$install_dir/admin"
+
+chown -R "$app:$app" "$install_dir/admin"
+
+#=================================================
+# REINSTALL DEPENDENCIES
+#=================================================
+ynh_script_progression "Installing dependencies..."
+
+pushd "$install_dir/daemon"
+    ynh_exec_as_app npm install --production
+popd
+
+pushd "$install_dir/admin"
+    ynh_exec_as_app npm install --production
+popd
+
+#=================================================
+# UPDATE SYSTEMD SERVICES
+#=================================================
+ynh_script_progression "Updating systemd services..."
+
+ynh_config_add_systemd --service="${app}-daemon" --template="nostreward-daemon.service"
+ynh_config_add_systemd --template="nostreward-admin.service"
+
+#=================================================
+# UPDATE NGINX
+#=================================================
+ynh_script_progression "Updating nginx configuration..."
+
+ynh_config_add_nginx
+
+#=================================================
+# RESTART SERVICES
+#=================================================
+ynh_script_progression "Starting services..."
+
+ynh_systemctl --service="${app}-daemon" --action="start" --log_path="/var/log/$app/${app}-daemon.log"
+ynh_systemctl --service="$app" --action="start" --log_path="/var/log/$app/${app}.log"
+
+#=================================================
+# END
+#=================================================
+ynh_script_progression "Upgrade completed!" --last
